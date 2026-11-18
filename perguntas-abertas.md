@@ -36,7 +36,11 @@ Cada pergunta também aparece em "Perguntas em aberto" da seção indicada.
 - [ ] Haverá replays das partidas? A simulação precisa ser determinística? → `gdd/09-tecnico.md`
 - [ ] Single-player apenas, ou terá modo online (ligas entre amigos, ranking)? → `gdd/00-visao.md`
 - [ ] Nome do "esporte" fictício (o nome do jogo é THE ORG, decisão 0038) → `gdd/00-visao.md`
-- [ ] Modelo de negócio: pago, free-to-play, early access? → `gdd/00-visao.md`
+- [ ] Modelo de negócio: pago, free-to-play, early access? (proposta do plano de marketing: pagamento único, US$ 14,99 / R$ 49,99, versão 1.0) → `gdd/00-visao.md`
+- [ ] **Marketing:** confirmar a data-alvo (proposta: 24/08–14/09/2027), o Next Fest de junho de 2027 (14 a 21) e não ir ao de fevereiro → `marketing/plano-de-lancamento.md`
+- [ ] **Marketing:** inscrever o jogo no BIG Festival (gamescom latam) até 15/01/2027? → `marketing/plano-de-lancamento.md`
+- [ ] **Marketing:** qual a verba (anúncios, arte da cápsula, trailer) e quem cuida de redes, criadores e Discord? → `marketing/plano-de-lancamento.md`
+- [ ] **Marketing:** página e material em português e inglês desde o início? → `marketing/plano-de-lancamento.md`
 
 ## 4. Balanceamento (pode ficar para depois)
 
