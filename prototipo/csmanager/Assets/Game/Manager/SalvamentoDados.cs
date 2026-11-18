@@ -15,7 +15,7 @@ namespace CSM.Manager
     [Serializable] public class JogadorD { public string nome; public int idade, funcao, potencial, foco, sessoes; public bool revelado; public float cansaco, preparo; public SkillD skill; public float[] inicio;
         public bool temPersonalidade; public int traco; public float moral, entrosamento;
         public int fotoId, salarioAcordado, promessaSemanas;   // decisão 0026 (0 = salário de tabela)
-        public bool temContrato; public int contratoSemanas, clausula;   // decisão 0035 (salvamento antigo: 2 temporadas)
+        public bool temContrato; public int contratoSemanas, clausula, querSair; public string motivoSaida;   // decisão 0035 (salvamento antigo: 2 temporadas)
         public bool temLados; public float ladoTR = 50, ladoCT = 50; public int ladoFoco = -1;   // decisão 0024; salvamento antigo = neutro nos dois lados
         public int mvps, mvpsSerie; public List<string> jogadas = new List<string>(); }   // decisão 0020   // decisão 0019 (salvamentos antigos: temPersonalidade = false)
     [Serializable] public class LancD { public int semana, valor; public string descricao; }
@@ -33,6 +33,7 @@ namespace CSM.Manager
     [Serializable] public class ScoutD { public int tipo, alvo; }
     [Serializable] public class IntelD { public int id; public float semanas; }
     [Serializable] public class EmprestimoD { public int principal, parcela, restantes; }
+    [Serializable] public class PsicologoD { public string nome; public int qualidade, salario, contratoSemanas; }   // decisão 0039
     [Serializable] public class JogAdvD { public string nome; public int funcao; }
     [Serializable] public class EquipeD { public int id, estilo, circuito; public string nome; public float forca, pontos, pontosAnt; public int[] afinidade; public List<JogAdvD> jogadores = new List<JogAdvD>(); }
     [Serializable] public class ResSerieD { public int a, b; }
@@ -57,6 +58,8 @@ namespace CSM.Manager
         public List<EquipeD> equipes = new List<EquipeD>(); public List<CampeonatoD> campeonatos = new List<CampeonatoD>();
         public SerieD serie = new SerieD();
         public List<string> favoritasTR = new List<string>(), proibidasTR = new List<string>(), favoritasCT = new List<string>(), proibidasCT = new List<string>();   // decisão 0022
+        public bool temTemporadas; public List<ResumoTemporada> temporadas = new List<ResumoTemporada>(); public bool temporadaNaoVista; public int inicioPartida, inicioFas, inicioDinheiro, inicioTitulos, inicioCircuito;   // decisão 0040 (salvamento antigo: começa a contar de onde abriu)
+        public bool temPsicologo; public PsicologoD psicologo = new PsicologoD(); public List<PsicologoD> psicologosMercado = new List<PsicologoD>(); public int conversasNaSemana;   // decisão 0039 (salvamento antigo: sem psicólogo)
     }
 
     public static class SalvamentoDados
@@ -68,7 +71,7 @@ namespace CSM.Manager
         static JogadorD Para(Jogador j) => new JogadorD { nome = j.nome, idade = j.idade, funcao = (int)j.funcao, potencial = j.potencial, foco = j.foco, sessoes = j.sessoes, revelado = j.potencialRevelado, cansaco = j.cansaco, preparo = j.preparo, skill = Para(j.skill), inicio = (float[])j.inicioTemporada.Clone(),
             temPersonalidade = true, traco = (int)j.traco, moral = j.moral, entrosamento = j.entrosamento,
             fotoId = j.fotoId, salarioAcordado = j.salarioAcordado ?? 0, promessaSemanas = j.promessaSemanas,
-            temContrato = true, contratoSemanas = j.contratoSemanas, clausula = j.clausula,
+            temContrato = true, contratoSemanas = j.contratoSemanas, clausula = j.clausula, querSair = j.querSair, motivoSaida = j.motivoSaida,
             temLados = true, ladoTR = j.ladoTR, ladoCT = j.ladoCT, ladoFoco = j.ladoFoco,
             mvps = j.mvps, mvpsSerie = j.mvpsSerie, jogadas = j.jogadas.ToList() };
         static Jogador De(JogadorD d)
@@ -77,11 +80,14 @@ namespace CSM.Manager
             if (d.temPersonalidade) { j.traco = (Traco)d.traco; j.moral = d.moral; j.entrosamento = d.entrosamento; }   // antes da 0019: valores iniciais, sem traço
             j.fotoId = d.fotoId;
             if (d.salarioAcordado > 0) j.salarioAcordado = d.salarioAcordado; j.promessaSemanas = d.promessaSemanas;
-            if (d.temContrato) { j.contratoSemanas = d.contratoSemanas; j.clausula = d.clausula; } else Contratos.Assinar(j, 2);   // salvamento antigo: 2 temporadas
+            if (d.temContrato) { j.contratoSemanas = d.contratoSemanas; j.clausula = d.clausula; j.querSair = d.querSair; j.motivoSaida = d.motivoSaida; } else Contratos.Assinar(j, 2);   // salvamento antigo: 2 temporadas
             if (d.temLados) { j.ladoTR = d.ladoTR; j.ladoCT = d.ladoCT; j.ladoFoco = d.ladoFoco; }
             j.mvps = d.mvps; j.mvpsSerie = d.mvpsSerie; if (d.jogadas != null) j.jogadas.AddRange(d.jogadas);
             return j;
         }
+
+        static PsicologoD Para(Psicologo p) => new PsicologoD { nome = p.nome, qualidade = p.qualidade, salario = p.salario, contratoSemanas = p.contratoSemanas };
+        static Psicologo De(PsicologoD p) => new Psicologo { nome = p.nome, qualidade = Math.Clamp(p.qualidade, 1, 5), salario = p.salario, contratoSemanas = p.contratoSemanas };
 
         public static CarreiraD Para(Carreira c)
         {
@@ -106,6 +112,10 @@ namespace CSM.Manager
             d.scouts = c.scouts.Select(s => new ScoutD { tipo = s.tipo, alvo = s.alvo }).ToList();
             d.intel = c.intel.Select(kv => new IntelD { id = kv.Key, semanas = kv.Value }).ToList();
             d.emprestimos = c.emprestimos.Select(e => new EmprestimoD { principal = e.principal, parcela = e.parcela, restantes = e.restantes }).ToList();
+            d.temPsicologo = c.psicologo != null; if (c.psicologo != null) d.psicologo = Para(c.psicologo);
+            d.psicologosMercado = c.psicologosMercado.Select(Para).ToList(); d.conversasNaSemana = c.conversasNaSemana;
+            d.temTemporadas = true; d.temporadas = c.temporadas.ToList(); d.temporadaNaoVista = c.temporadaNaoVista;
+            d.inicioPartida = c.inicioPartida; d.inicioFas = c.inicioFas; d.inicioDinheiro = c.inicioDinheiro; d.inicioTitulos = c.inicioTitulos; d.inicioCircuito = c.inicioCircuito;
             d.equipes = c.mundo.equipes.Select(e => new EquipeD
             {
                 id = e.id, nome = e.nome, forca = e.forca, estilo = (int)e.estilo, circuito = (int)e.circuito, pontos = e.pontos, pontosAnt = e.pontosAnt, afinidade = (int[])e.afinidade.Clone(),
@@ -173,6 +183,19 @@ namespace CSM.Manager
                 camp.apurado = k.apurado;
             }
             c.mundo = m;
+
+            // psicólogo (decisão 0039): salvamento antigo não tem; o mercado de psicólogos se refaz se vier vazio
+            if (d.temPsicologo && d.psicologo != null) c.psicologo = De(d.psicologo);
+            if (d.psicologosMercado != null && d.psicologosMercado.Count > 0) c.psicologosMercado.AddRange(d.psicologosMercado.Select(De));
+            else c.GerarPsicologos();
+            c.conversasNaSemana = d.conversasNaSemana;
+            if (d.temTemporadas)
+            {
+                if (d.temporadas != null) c.temporadas.AddRange(d.temporadas.Where(t => t != null));
+                c.temporadaNaoVista = d.temporadaNaoVista;
+                c.inicioPartida = d.inicioPartida; c.inicioFas = d.inicioFas; c.inicioDinheiro = d.inicioDinheiro; c.inicioTitulos = d.inicioTitulos; c.inicioCircuito = d.inicioCircuito; c.temInicioTemporada = true;
+            }
+            else c.MarcarInicioTemporada();
 
             if (d.temSerie)
             {

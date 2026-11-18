@@ -27,7 +27,7 @@ namespace CSM.ManagerUI
         public int seed = 7;
         public const string CENA_PARTIDA = "Partida3D";
 
-        enum Aba { Painel, Calendario, Elenco, Treino, Mercado, Financas, GamingHouse, Scouts, Playbook, Serie, PreMatch, PosPartida, Opcoes }
+        enum Aba { Painel, Calendario, Elenco, Treino, Mercado, Financas, GamingHouse, Scouts, Psicologo, Playbook, Serie, PreMatch, PosPartida, Opcoes }
         Aba aba = Aba.Painel, abaAnterior = Aba.Painel;
         Carreira c;
         VisualElement tela, janela, conteudo, toastEl, dicaEl;
@@ -126,7 +126,8 @@ namespace CSM.ManagerUI
 
             Mostrar();
             tela.Focus();
-            SomManager.AmbienteLigar();   // o zumbido da sala de controle (decisão 0029); some quando a partida começa
+            SomManager.AmbienteLigar();
+            if (rtCaptura == null && c != null && c.temporadaNaoVista) AbrirFimDeTemporada(c.UltimaTemporada);   // fechou o jogo antes de ver o fim da temporada   // o zumbido da sala de controle (decisão 0029); some quando a partida começa
 
             if (rtCaptura != null) yield return Capturar(pastaCaptura, rtCaptura);
         }
@@ -144,6 +145,12 @@ namespace CSM.ManagerUI
         // ================================================================================================ teclado
         void AoTeclar(KeyDownEvent e)
         {
+            if (ftEl != null)   // fim de temporada aberto: Esc ou espaço pula a animação; com tudo à vista, Enter começa a temporada
+            {
+                if (e.keyCode == KeyCode.Escape || e.keyCode == KeyCode.Space) { if (!ftPulou) Pular(); else FecharFimDeTemporada(); }
+                else if ((e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && ftPulou) FecharFimDeTemporada();
+                return;
+            }
             switch (e.keyCode)
             {
                 case KeyCode.Alpha1: Ir(Aba.Painel); break;
@@ -156,6 +163,7 @@ namespace CSM.ManagerUI
                 case KeyCode.Alpha8: Ir(Aba.Scouts); break;
                 case KeyCode.Alpha9: Ir(Aba.Playbook); break;
                 case KeyCode.Escape:
+                    if (contratoEl != null) { FecharContrato(); break; }
                     if (aba == Aba.PreMatch) Ir(Aba.Serie);
                     else if (aba == Aba.Serie || aba == Aba.PosPartida) Ir(Aba.Painel);
                     else if (aba == Aba.Calendario && campAberto != null) { campAberto = null; Mostrar(); }
@@ -194,12 +202,21 @@ namespace CSM.ManagerUI
             dicaEl = E("dica"); dicaEl.pickingMode = PickingMode.Ignore; dicaEl.style.display = DisplayStyle.None;
             dicaTxt = L("", "quebra"); dicaEl.Add(dicaTxt);
             tela.Add(dicaEl);
+            Vector2 ultimo = Vector2.zero;
             void Posicionar(Vector2 p)
             {
-                float larg = tela.resolvedStyle.width, x = p.x + 16;
-                if (x + 340 > larg) x = p.x - 340 - 8;
-                dicaEl.style.left = Mathf.Max(8, x); dicaEl.style.top = p.y + 22;
+                // a dica nunca sai da tela: usa o tamanho real dela (ou o máximo, antes da primeira medição) e vira para o outro lado do mouse
+                ultimo = p;
+                float larg = tela.resolvedStyle.width, alt = tela.resolvedStyle.height;
+                float dl = dicaEl.resolvedStyle.width, da = dicaEl.resolvedStyle.height;
+                if (float.IsNaN(dl) || dl < 20f) dl = 340f;
+                if (float.IsNaN(da) || da < 20f) da = 90f;
+                float x = p.x + 16, y = p.y + 22;
+                if (x + dl > larg - 8) x = p.x - dl - 8;
+                if (y + da > alt - 8) y = p.y - da - 12;
+                dicaEl.style.left = Mathf.Clamp(x, 8f, Mathf.Max(8f, larg - dl - 8f)); dicaEl.style.top = Mathf.Max(8f, y);
             }
+            dicaEl.RegisterCallback<GeometryChangedEvent>(_ => { if (dicaEl.resolvedStyle.display != DisplayStyle.None) Posicionar(ultimo); });   // o texto novo muda o tamanho: reposiciona
             Ui.Dica = (el, txt) =>
             {
                 el.RegisterCallback<PointerEnterEvent>(ev => { dicaTxt.text = txt; dicaEl.style.display = DisplayStyle.Flex; Posicionar(ev.position); dicaEl.BringToFront(); });
@@ -235,6 +252,7 @@ namespace CSM.ManagerUI
                 case Aba.GamingHouse: titulo = "Gaming House"; sub = "Cada nível libera vantagens para o time."; break;
                 case Aba.Financas: titulo = "Finanças"; sub = "O que entra e o que sai toda semana."; break;
                 case Aba.Scouts: titulo = "Scouts"; sub = "Descubra como o adversário joga e quem vale contratar."; break;
+                case Aba.Psicologo: titulo = "Psicólogo"; sub = c.psicologo != null ? "O que cada jogador sente e como isso pesa na partida." : "Contrate um psicólogo para cuidar do mental do time."; break;
                 case Aba.Opcoes: titulo = "Opções"; sub = "Som, tamanho da interface e janela. Vale na hora e fica guardado."; break;
                 case Aba.Playbook: titulo = "Playbook"; sub = "As jogadas que o time prefere e as que nunca faz."; break;
                 case Aba.Serie: titulo = "Preparar série"; sub = c.serie != null ? c.serie.camp.nome + " · " + Fmt.Rotulo(c.serie.camp.nome, c.serie.conf.rotulo) : ""; break;
@@ -256,6 +274,7 @@ namespace CSM.ManagerUI
                 case Aba.GamingHouse: TelaGamingHouse(); break;
                 case Aba.Financas: TelaFinancas(); break;
                 case Aba.Scouts: TelaScouts(); break;
+                case Aba.Psicologo: TelaPsicologo(); break;
                 case Aba.Playbook: TelaPlaybook(); break;
                 case Aba.Opcoes: TelaOpcoes(); break;
                 case Aba.Serie: TelaSerie(); break;
@@ -288,6 +307,8 @@ namespace CSM.ManagerUI
             Item(nav, "Finanças", "dollar", Aba.Financas, null);
             Item(nav, "Gaming House", "house", Aba.GamingHouse, c.nivelGH.ToString());
             Item(nav, "Scouts", "eye", Aba.Scouts, c.scouts.Count > 0 ? c.scouts.Count.ToString() : null);
+            int abalados = c.psicologo != null ? c.elenco.Count(j => j.moral < Provisorio.MORAL_AVISO) : 0;
+            Item(nav, "Psicólogo", "help", Aba.Psicologo, abalados > 0 ? abalados.ToString() : null);
             int nPlay = c.favoritasTR.Count + c.favoritasCT.Count + c.proibidasTR.Count + c.proibidasCT.Count;
             Item(nav, "Playbook", "tag", Aba.Playbook, nPlay > 0 ? nPlay.ToString() : null);
 
@@ -377,7 +398,7 @@ namespace CSM.ManagerUI
             ftx.Add(L(Fmt.Fas(c.fas), "dado-val", "t"));
             fa.Add(ftx);
             string proxFas = c.nivelGH >= GamingHouse.MAX ? "A Gaming House já está no nível máximo." : "Próximo nível da Gaming House: " + Fmt.Fas(c.FasProximoNivelGH) + " fãs" + (c.FasBastam ? " (você já tem o bastante)." : " (faltam " + Fmt.Fas(c.FasProximoNivelGH - c.fas) + ").");
-            ComDica(fa, "Fãs do clube. Vitórias, séries e campeonatos trazem fãs (mais contra um favorito, num circuito maior e em sequência); derrotas, principalmente para times mais fracos, tiram. Os fãs não se gastam: liberam os níveis da Gaming House junto com o dinheiro.\n" + proxFas);
+            ComDica(fa, "Fãs do clube. Vitórias, séries e campeonatos trazem fãs (mais contra um favorito, num circuito maior e em sequência); derrotas, principalmente para times mais fracos, tiram. Os fãs não se gastam: liberam os níveis da Gaming House junto com o dinheiro, aumentam o patrocínio (hoje x" + Fas.FatorPatrocinio(c.fas).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + ") e atraem contratados.\n" + proxFas);
             h.Add(fa);
             return h;
         }
@@ -410,6 +431,7 @@ namespace CSM.ManagerUI
             if (r == null) { Toast(c.Falido ? "O clube faliu." : "Há uma série marcada para esta semana: prepare, jogue ou pule antes de avançar.", true); return; }
             Salvar();
             Mostrar();
+            if (r.temporadaEncerrada != null) { AbrirFimDeTemporada(r.temporadaEncerrada); return; }   // decisão 0040: a virada tem tela própria
             string txt = r.virouTemporada ? "Nova temporada! " : "";
             txt += r.linhas.Count > 0 ? string.Join("  ·  ", r.linhas.Take(2)) : "Semana " + r.semana + " concluída.";
             Toast(txt, c.dinheiro < 0);
@@ -544,7 +566,7 @@ namespace CSM.ManagerUI
 
         Aba DestinoAviso(string d) => d switch
         {
-            "elenco" => Aba.Elenco, "mercado" => Aba.Mercado, "gh" => Aba.GamingHouse, "treino" => Aba.Treino, "scouts" => Aba.Scouts,
+            "elenco" => Aba.Elenco, "mercado" => Aba.Mercado, "gh" => Aba.GamingHouse, "treino" => Aba.Treino, "scouts" => Aba.Scouts, "psicologo" => Aba.Psicologo,
             "serie" => Aba.Serie, "calendario" => Aba.Calendario, _ => Aba.Financas,
         };
 
@@ -589,17 +611,14 @@ namespace CSM.ManagerUI
             return Clicavel(a, acao);
         }
 
-        /// <summary>Cartões de jogador em fileiras de 5 (a última fileira é completada com vazios para manter a largura).</summary>
+        /// <summary>Cartões de jogador em grade que quebra de fileira conforme a largura (5 colunas até 1).</summary>
         void Grade(IEnumerable<Jogador> jogadores)
         {
             var lista = jogadores.ToList();
             if (lista.Count == 0) { conteudo.Add(L("Nenhum jogador nesse filtro.", "f15", "suave")); return; }
-            for (int i = 0; i < lista.Count; i += 5)
-            {
-                var fila = E("fila-cards");
-                for (int k = 0; k < 5; k++) fila.Add(i + k < lista.Count ? CartaoJogador(lista[i + k]) : E("card-j", "vazio"));
-                conteudo.Add(fila);
-            }
+            var grade = E("grade-cards");   // quebra de fileira conforme a largura (5 colunas até 1), sem espremer o cartão
+            foreach (var j in lista) grade.Add(CartaoJogador(j));
+            conteudo.Add(grade);
         }
 
         /// <summary>Selo do traço de personalidade (decisão 0019), com a explicação ao passar o mouse. null = sem traço ou não visível.</summary>
@@ -720,15 +739,12 @@ namespace CSM.ManagerUI
             return card;
         }
 
-        /// <summary>Cartões do elenco em fileiras de 5 (a última fileira é completada com vazios para manter a largura).</summary>
+        /// <summary>Cartões do elenco em grade que quebra de fileira conforme a largura (5 colunas até 1).</summary>
         void CartoesElenco(List<Jogador> lista)
         {
-            for (int i = 0; i < lista.Count; i += 5)
-            {
-                var fila = E("fila-cards");
-                for (int k = 0; k < 5; k++) fila.Add(i + k < lista.Count ? CartaoElenco(lista[i + k]) : E("card-j", "vazio"));
-                conteudo.Add(fila);
-            }
+            var grade = E("grade-cards");   // quebra de fileira conforme a largura (5 colunas até 1), sem espremer o cartão
+            foreach (var j in lista) grade.Add(CartaoElenco(j));
+            conteudo.Add(grade);
         }
 
         /// <summary>
@@ -748,7 +764,8 @@ namespace CSM.ManagerUI
             var meta = L(j.idade + " anos · " + Fmt.Dinheiro(j.Salario) + "/sem", "f13", "suave", "info-meta");
             meta.pickingMode = PickingMode.Position;
             ComDica(meta, "Potencial " + j.potencial + " (o teto de evolução). Salário pago toda semana. Vende por " + Fmt.Dinheiro(j.Venda) + ".\nContrato: " + Contratos.Prazo(j.contratoSemanas)
-                + ". Rescindir antes do fim custa " + Fmt.Dinheiro(Contratos.Multa(j)) + " de multa; outro clube pode pagar a cláusula de " + Fmt.Dinheiro(j.clausula) + " para levá-lo.");
+                + ". Rescindir antes do fim custa " + Fmt.Dinheiro(Contratos.Multa(j)) + " de multa; outro clube pode pagar a cláusula de " + Fmt.Dinheiro(j.clausula) + " para levá-lo.\nClique para abrir o contrato.");
+            Clicavel(meta, () => AbrirContratoDoElenco(j));
             info.Add(meta);
 
             // estado: a conclusão primeiro; o número na dica
@@ -764,6 +781,15 @@ namespace CSM.ManagerUI
                 estado.Add(sm);
             }
             if (j.mvps > 0) { var sv = Selo("MVP " + j.mvps + "×", null); ComDica(sv, "Vezes que foi MVP de mapa pelo clube" + (j.jogadas.Count > 0 ? ".\n\nJogadas da partida:\n• " + string.Join("\n• ", j.jogadas) : ".")); estado.Add(sv); }
+            if (j.querSair > 0)
+            {
+                // pediu para sair (decisão 0041): o selo é o botão do bônus de permanência; vender é a outra saída
+                var sj2 = j; int bonus = j.Salario * Contratos.SEMANAS_PERMANENCIA;
+                var sq = Selo("QUER SAIR", "vermelho"); sq.pickingMode = PickingMode.Position;
+                ComDica(sq, j.nome + " " + j.motivoSaida + " e vai embora de graça em " + j.querSair + " semana(s).\nClique para pagar " + Fmt.Dinheiro(bonus) + " de bônus e ele fica (a moral sobe). Ou venda por " + Fmt.Dinheiro(j.Venda) + ".");
+                sq.RegisterCallback<ClickEvent>(_ => SegurarJogador(sj2));
+                estado.Add(sq);
+            }
             if (j.contratoSemanas > 0 && j.contratoSemanas <= 2 * Contratos.SEMANAS_AVISO)
             {
                 // contrato perto do fim (decisão 0035): o selo é o botão de renovar; a conta e o motivo de uma recusa ficam na dica
@@ -804,6 +830,9 @@ namespace CSM.ManagerUI
             var vender = BotaoMini("", () => Vender(jj), false, c.elenco.Count > Provisorio.TITULARES, "tag"); vender.AddToClassList("perigo"); vender.AddToClassList("so-ic");
             ComDica(vender, c.elenco.Count > Provisorio.TITULARES ? "Vender por " + Fmt.Dinheiro(j.Venda) + " (dá para desfazer logo depois)." : "É preciso manter pelo menos " + Provisorio.TITULARES + " jogadores.");
             ac.Add(vender);
+            var dispensar = BotaoMini("", () => Dispensar(jj), false, c.elenco.Count > Provisorio.TITULARES, "minus"); dispensar.AddToClassList("perigo"); dispensar.AddToClassList("so-ic");
+            ComDica(dispensar, c.elenco.Count > Provisorio.TITULARES ? "Rescindir o contrato: paga " + Fmt.Dinheiro(Contratos.Multa(j)) + " de multa (metade dos salários que faltam) e ninguém paga por ele. Os outros perdem 2 de moral. Dá para desfazer logo depois. Vender costuma ser melhor." : "É preciso manter pelo menos " + Provisorio.TITULARES + " jogadores.");
+            ac.Add(dispensar);
             cj.Add(ac);
             return cj;
         }
@@ -879,6 +908,27 @@ namespace CSM.ManagerUI
             var erro = c.Renovar(j);
             if (erro == null) { proximoSomToast = Som.Dinheiro; Salvar(); Mostrar(); }
             Toast(erro ?? j.nome + " renovou por " + Contratos.Prazo(j.contratoSemanas) + ": " + Fmt.Dinheiro(p.luvas) + " de luvas e " + Fmt.Dinheiro(p.salario) + " por semana.", erro != null);
+        }
+
+        void SegurarJogador(Jogador j)
+        {
+            int bonus = j.Salario * Contratos.SEMANAS_PERMANENCIA;
+            var erro = c.Segurar(j);
+            if (erro == null) { proximoSomToast = Som.Dinheiro; Salvar(); Mostrar(); }
+            Toast(erro ?? j.nome + " aceitou ficar por " + Fmt.Dinheiro(bonus) + " de bônus.", erro != null);
+        }
+
+        void Dispensar(Jogador j)
+        {
+            int multa = Contratos.Multa(j);
+            var erro = c.Rescindir(j);
+            comparar.Remove(j);
+            Resposta(erro, j.nome + " saiu do clube" + (multa > 0 ? " (multa de " + Fmt.Dinheiro(multa) + ")." : "."), "Desfazer", () =>
+            {
+                var e2 = c.DesfazerRescisao();
+                Salvar(); Mostrar();
+                Toast(e2 ?? j.nome + " voltou para o elenco.", e2 != null);
+            });
         }
 
         void Vender(Jogador j)
@@ -961,6 +1011,8 @@ namespace CSM.ManagerUI
                 ("mercado", () => { aba = Aba.Mercado; mercadoChat = false; comparar.Clear(); }, () => AtualizarPrevia(c.mercado[1])),
                 ("mercado-negociacao", () => { mercadoChat = true; var jj = c.mercado.OrderByDescending(x => x.Overall).Skip(2).First(); chatJogador = jj; var n = Negociador.Abrir(c, jj); Negociador.Propor(c, n, (int)(n.luvasPedida * 0.6), (int)(n.salarioPedido * 0.7), false); Negociador.Propor(c, n, (int)(n.luvasPedida * 0.95), (int)(n.salarioPedido * 0.95), true); aba = Aba.Mercado; }, null),
                 ("scouts", () => aba = Aba.Scouts, null),
+                ("psicologo-mercado", () => aba = Aba.Psicologo, null),
+                ("psicologo", () => { if (c.psicologo == null && c.psicologosMercado.Count > 0) c.ContratarPsicologo(c.psicologosMercado.Last(), 1); c.elenco[c.elenco.Count - 1].moral = 25f; aba = Aba.Psicologo; }, null),
                 ("opcoes", () => aba = Aba.Opcoes, null),
                 ("playbook", () => { PlantaJogada.InicioDaCaptura = 0.62f; ladoPlaybookTR = true; var js = Estrategias.Jogadas(true); c.MarcarJogada(js[0].nome, true, Carreira.MarcaJogada.Favorita); c.MarcarJogada(js[2].nome, true, Carreira.MarcaJogada.Proibida); jogadaAberta = js[1].nome; exemploAberto = 0; aba = Aba.Playbook; }, null),
                 ("playbook-troca", () => { PlantaJogada.InicioDaCaptura = 0.5f; ladoPlaybookTR = true; var js = Estrategias.Jogadas(true); jogadaAberta = js[1].nome; exemploAberto = 0; aba = Aba.Playbook; }, () => { var js = Estrategias.Jogadas(true); exemploAberto++; AtualizarPainelPlaybook(false); jogadaAberta = js[3].nome; exemploAberto = 0; PreencherListaPlaybook(); AtualizarPainelPlaybook(true); Marcar(js[3].nome, true, Carreira.MarcaJogada.Favorita); }),

@@ -50,7 +50,7 @@ Uma página que converte 12 % em vez de 4 % **triplica** o efeito de cada criado
 
 | Item | Por quê |
 |---|---|
-| **Nome e logo próprios** | Sem nome não há página da Steam. Em aberto (`gdd/00-visao.md`) |
+| **Nome e logo próprios** | **Decidido: THE ORG** (decisão 0038), logo e cores em `marketing/identidade/` |
 | **Auditoria de marca da Valve** | O protótipo tem ícones com nomes reais (`AK47.png`, `AWP.png`, `M4A4.png`, `Deagle.png`...) e a pasta se chama `csmanager`. Nada disso pode aparecer em captura, trailer ou build pública (decisão 0004). Também não usar nomes de times e jogadores reais. A comparação "é tipo um manager de CS" deve vir de criadores e imprensa, não dos canais do jogo |
 | **IA sem "cara de bot"** | O gancho é a partida; re-peek no mesmo pixel e fila indiana viram crítica. Corrigir os primeiros itens de `gdd/12-ia-micro.md` |
 | **Sem arte gerada por IA no material público** | Foi uma das críticas que derrubaram as notas do *Esports Manager 2026* |
@@ -60,7 +60,7 @@ Uma página que converte 12 % em vez de 4 % **triplica** o efeito de cada criado
 
 | Data | Ação |
 |---|---|
-| **09–22/11/2026** | Auditoria de marca da Valve; definir nome e logo |
+| **09–22/11/2026** | Auditoria de marca da Valve (nome e logo já decididos: THE ORG, decisão 0038) |
 | **09–30/11/2026** | Publicar a página da Steam em PT-BR e EN (cápsula, descrição curta, 5+ capturas, trailer curto da partida, tags genéricas). Meta das 2 primeiras semanas: 150+ wishlists |
 | **Novembro/2026** | Planilha de UTM e linha de base diária de wishlists. Conta grátis no Keymailer/Partnier. Levantar 200–300 criadores no SullyGnome. Conferir no Steamworks as datas do próximo **Steam Sports Fest** |
 | **Novembro/2026 em diante** | 2–3 clipes curtos por semana e 1 post por mês em subs de manager, sempre com link UTM |
@@ -151,7 +151,7 @@ E a lição defensiva: "muito cru" e "vazio depois de algumas temporadas" derrub
 
 ## 11. O que precisamos decidir
 
-1. **Nome do jogo** (bloqueia a página). Confirmado pelos autores (2026-11-09): o nome será outro e o jogo **não terá relação direta com o CS**; a simulação 5v5 é o que atrai esse público.
+1. ~~Nome do jogo~~ **Decidido: THE ORG** (decisão 0038, com logo e identidade em `marketing/identidade/`). Sem relação direta com o CS; a simulação 5v5 é o que atrai esse público.
 2. **Modelo de negócio e preço** (proposta: pagamento único, US$ 14,99 e R$ 49,99, versão 1.0; seção 8).
 3. **Data-alvo** (a proposta é 24/08–14/09/2027) e se confirmamos não ir ao Next Fest de fevereiro.
 4. **Verba** (enxuto, médio ou máximo).

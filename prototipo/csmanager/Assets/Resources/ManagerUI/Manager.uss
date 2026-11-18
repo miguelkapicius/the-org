@@ -1233,3 +1233,112 @@
 .pp .tr.mvp { background-color: rgba(76, 195, 138, 0.02); }
 .hub-tit.longo { font-size: 28px; }
 .diario-sem { width: 44px; flex-shrink: 0; font-size: 13px; color: var(--apagado); }
+
+/* ---- folha do contrato (decisão 0042): um papel de verdade sobre a tela escurecida ---- */
+.contrato-cena { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(4, 5, 7, 0.86); align-items: center; justify-content: center; opacity: 0; transition-property: opacity; transition-duration: 0.18s; padding: 24px 0; }
+.contrato-cena.visivel { opacity: 1; }
+.contrato-rolo { flex-shrink: 1; max-height: 86%; width: 620px; max-width: 94%; }
+.contrato-barra { flex-direction: row; justify-content: center; margin-top: 16px; flex-shrink: 0; }
+.folha { background-color: #f1ecdf; padding: 38px 46px 30px 46px; border-radius: 2px; border-width: 1px; border-color: #cfc7b2; }
+.folha Label { color: #23201a; white-space: normal; }
+.folha-carimbo { position: absolute; right: 38px; top: 34px; border-width: 3px; border-radius: 4px; padding: 3px 12px; rotate: -9deg; }
+.folha-carimbo.minuta { border-color: #b8590f; }
+.folha-carimbo.assinado { border-color: #2f7d4f; }
+.folha .folha-carimbo-t { font-size: 17px; -unity-font-style: bold; letter-spacing: 3px; }
+.folha-carimbo.minuta > .folha-carimbo-t { color: #b8590f; }
+.folha-carimbo.assinado > .folha-carimbo-t { color: #2f7d4f; }
+.folha .folha-tit { font-size: 25px; -unity-font-style: bold; letter-spacing: 2px; margin-right: 150px; }
+.folha .folha-sub { font-size: 15px; color: #5b5648; margin-top: 2px; }
+.folha .folha-num { font-size: 12px; color: #6d6757; margin-top: 8px; letter-spacing: 1px; }
+.folha-regua { height: 2px; background-color: #23201a; margin-top: 14px; margin-bottom: 16px; }
+.folha-partes { flex-direction: row; margin-bottom: 8px; }
+.folha-parte { flex-grow: 1; flex-basis: 0; margin-right: 20px; }
+.folha .folha-rot { font-size: 11px; color: #6d6757; letter-spacing: 2px; -unity-font-style: bold; }
+.folha .folha-nome { font-size: 20px; -unity-font-style: bold; margin-top: 2px; }
+.folha .folha-det { font-size: 12px; color: #5b5648; margin-top: 2px; }
+.folha-cl { margin-top: 12px; padding-top: 10px; border-top-width: 1px; border-color: rgba(35, 32, 26, 0.22); }
+.folha-cl.alerta { background-color: rgba(184, 89, 15, 0.12); padding: 10px 12px; border-top-width: 0; border-left-width: 4px; border-color: #b8590f; }
+.folha .folha-cl-tit { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: #4a4638; }
+.folha .folha-cl-txt { font-size: 15px; margin-top: 3px; }
+.folha-assinaturas { flex-direction: row; margin-top: 30px; }
+.folha-ass { flex-grow: 1; flex-basis: 0; margin-right: 24px; }
+.folha-ass-linha { height: 34px; border-bottom-width: 1px; border-color: #23201a; justify-content: flex-end; margin-bottom: 5px; }
+.folha .folha-ass-nome { font-size: 19px; -unity-font-style: italic; color: #1b2f5e; }
+.folha .folha-rodape { font-size: 12px; color: #6d6757; margin-top: 20px; }
+
+/* ---- fim de temporada (decisão 0040) ---- */
+.ft { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #0b0d10; opacity: 0; transition-property: opacity; transition-duration: 0.3s; }
+.ft.visivel { opacity: 1; }
+.ft-caixa { width: 100%; max-width: 1240px; align-self: center; padding: 48px 40px 56px 40px; }
+.ft-topo { flex-direction: row; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.ft-topo-esq { flex-shrink: 1; }
+.ft-manchete { font-size: 64px; color: #ffffff; -unity-font-definition: url("/Assets/Resources/ManagerUI/Fontes/BarlowCondensed-SemiBold.ttf"); white-space: normal; }
+.ft-cols { flex-direction: row; align-items: flex-start; }
+.ft-col { flex-grow: 1; flex-basis: 0; min-width: 0; margin-right: 24px; }
+.ft-bloco { padding: 20px 24px; margin-top: 20px; background-color: #111418; border-radius: 6px; }
+.ft-circuito { flex-direction: row; justify-content: space-between; align-items: center; }
+.ft-circ { font-size: 40px; -unity-font-definition: url("/Assets/Resources/ManagerUI/Fontes/BarlowCondensed-SemiBold.ttf"); }
+.ft-seta { font-size: 34px; color: #f5a524; margin: 0 16px; }
+.ft-tit { font-size: 22px; color: #ffffff; -unity-font-definition: url("/Assets/Resources/ManagerUI/Fontes/BarlowCondensed-SemiBold.ttf"); margin-bottom: 12px; }
+.ft-tiles { flex-direction: row; flex-wrap: wrap; }
+.ft-tile { flex-grow: 1; flex-basis: 0; min-width: 140px; margin-right: 14px; margin-bottom: 8px; }
+.ft-rot { font-size: 12px; color: var(--suave); letter-spacing: 2px; }
+.ft-num { font-size: 38px; color: #ffffff; -unity-font-definition: url("/Assets/Resources/ManagerUI/Fontes/BarlowCondensed-SemiBold.ttf"); }
+.ft-nome { font-size: 26px; color: #ffffff; -unity-font-definition: url("/Assets/Resources/ManagerUI/Fontes/BarlowCondensed-SemiBold.ttf"); }
+.ft-linha { flex-direction: row; align-items: center; padding: 8px 0; border-bottom-width: 1px; border-color: #1a1e23; }
+.ft-pos { width: 40px; height: 30px; align-items: center; justify-content: center; border-radius: 3px; background-color: #181c21; }
+.ft-pos.ouro { background-color: #f5a524; }
+.ft-pos.ouro > .t { color: #0b0d10; }
+.ft-pos.podio > .t { color: #f5a524; }
+.ft-jog { flex-direction: row; align-items: center; padding: 7px 0; }
+.ft-jog-nome { flex-direction: row; align-items: center; width: 46%; }
+.ft-barra { flex-grow: 1; height: 6px; background-color: #1a1e23; border-radius: 3px; overflow: hidden; margin-left: 12px; }
+.ft-fill { height: 6px; background-color: #eceef1; border-radius: 3px; transition-property: width; transition-duration: 0.9s; transition-timing-function: ease-out-cubic; }
+.ft-mud { flex-direction: row; align-items: flex-start; padding: 6px 0; }
+.ft-check { width: 22px; height: 22px; border-radius: 11px; align-items: center; justify-content: center; background-color: #181c21; opacity: 0.35; scale: 0.7 0.7; transition-property: opacity, scale, background-color; transition-duration: 0.3s; }
+.ft-check.feito { opacity: 1; scale: 1 1; background-color: #2f8a5b; }
+.ft-rodape { flex-direction: row; justify-content: flex-end; margin-top: 28px; }
+.ft-entra { opacity: 0; translate: 0 18px; transition-property: opacity, translate; transition-duration: 0.45s; transition-timing-function: ease-out-cubic; }
+.ft-entra.visivel { opacity: 1; translate: 0 0; }
+
+/* ======================================================================================================
+   Terceira rodada (decisão 0023): nada estoura a caixa. Texto longo vira reticências, cartões e linhas cortam o que passa,
+   as grades de cartões quebram de fileira em vez de espremer, e os botões respondem ao clique. Esta camada vem por último.
+   ====================================================================================================== */
+
+/* texto de uma linha só nunca passa da caixa: encurta com "…" (a dica ou a tela própria traz o texto inteiro) */
+.t { overflow: hidden; text-overflow: ellipsis; }
+.quebra, .legenda, .banner > .t, .toast > .t, .dica > .t, .previa > .t, .efeito-time > .t, .estilo-desc, .nota-estimada, .fin-lin > .t,
+.hub-tit, .hub-sub, .gh-passo-nome, .car-tit, .folha Label { text-overflow: clip; }
+.ic, .selo, .brasao, .av, .quad, .tecla, .cont, .pip { flex-shrink: 0; }
+.selo { max-width: 100%; }
+
+/* cartões e linhas cortam o que passar (nunca vazam para o vizinho) */
+.card-j, .atalho, .resumo, .treino-card, .slot, .mapa-card, .scout-card, .intel-card, .fin-peca, .vit-card, .estilo-card,
+.neg-linha, .prox-item, .pb-linha, .camp-card, .ft-bloco, .compromisso, .hero, .previa, .efeito-time, .gh-nivel, .escala, .compara { min-width: 0; overflow: hidden; }
+.tr, .lista-l, .cal-linha, .cf-linha, .rk-linha, .camp-linha, .camp-jogo, .camp-mini, .diario-linha, .aviso, .fin-fluxo, .fin-lin, .fin-emp, .tj-linha-tab,
+.emp-linha, .linha-extrato, .mb-linha, .cmp-linha, .pm2-j, .ft-linha, .ft-jog { overflow: hidden; }
+.c { flex-shrink: 1; min-width: 0; overflow: hidden; }
+.c-k { flex-shrink: 0; overflow: visible; }
+.info, .vit-corpo, .neg-linha-meio, .pb-linha-esq, .hero-lado, .compromisso > .grow, .gh-topo > * { min-width: 0; }
+.info-nome, .slot-nome, .mapa-nome, .pb-linha-nome, .pm2-j-nome, .pm2-nome, .neg-nome { min-width: 0; flex-shrink: 1; }
+
+/* grade de cartões do elenco: quebra de fileira conforme a largura (de 5 colunas até 1) em vez de espremer o cartão */
+.grade-cards { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; }
+.grade-cards > .card-j { flex-grow: 0; flex-basis: auto; flex-shrink: 0; width: 19.1%; min-width: 236px; margin-right: 0.8%; margin-bottom: 14px; }
+.vit-card { min-width: 250px; }
+
+/* botões: área de clique confortável e resposta ao clique */
+.btn-mini { min-height: 30px; }
+.btn-mini.so-ic { min-width: 34px; }
+.aba { padding-top: 11px; padding-bottom: 11px; }
+.btn, .btn-mini, .item, .aba, .menu-acao, .seg-b, .comecar, .hub-btn, .toast-acao, .aviso-btn { transition-property: background-color, border-color, color, scale; transition-duration: 120ms; }
+.btn:active, .btn-mini:active, .menu-acao:active, .hub-btn:active, .aviso-btn:active, .toast-acao:active { scale: 0.97 0.97; }
+.item:active, .seg-b:active, .comecar:active { scale: 0.96 0.96; }
+.btn.desligado:active, .btn-mini.desligado:active { scale: 1 1; }
+.camp-pag:hover, .cal-linha:hover, .camp-linha:hover, .neg-linha:hover { transition-property: background-color; transition-duration: 120ms; }
+
+/* janelas flutuantes sempre cabem na tela */
+.toast { max-width: 80%; }
+.dica { max-width: 340px; }
+.tut { max-width: 92%; }
